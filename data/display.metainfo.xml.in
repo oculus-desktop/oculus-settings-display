@@ -10,24 +10,24 @@
   <icon type="stock">preferences-desktop-display</icon>
   <name>Display Settings</name>
   <summary>Configure resolution and position of monitors and projectors</summary>
+  <description>
+    <p>Based on upstream work by elementary, Inc.</p>
+  </description>
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/elementary/settings-display/8.0.0/data/screenshot.png</image>
+      <image>https://raw.githubusercontent.com/oculus-desktop/oculus-desktop/HEAD/data/screenshot.png</image>
     </screenshot>
   </screenshots>
 
-  <url type="bugtracker">https://github.com/elementary/settings-display/issues</url>
-  <url type="donation">https://elementary.io/get-involved#funding</url>
-  <url type="help">https://github.com/elementary/settings-display/discussions</url>
-  <url type="homepage">https://elementary.io</url>
-  <url type="translate">https://l10n.elementary.io/engage/switchboard/</url>
+  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
+  <url type="help">https://oculusdesktop.com/help</url>
+  <url type="homepage">https://oculusdesktop.com/</url>
 
-  <developer id="org.elementaryos">
-    <name>elementary, Inc.</name>
+  <developer id="com.oculusdesktop">
+    <name>Oculus Desktop Project</name>
   </developer>
-  <project_group>elementary</project_group>
-  <update_contact>contact_at_elementary.io</update_contact>
+  <project_group>Oculus Desktop</project_group>
 
   <releases>
     <release version="8.0.3" date="2026-08-04" urgency="medium">
@@ -38,8 +38,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings-display/pull/439">Apply scaling to virtual monitor reported size</issue>
-        <issue url="https://github.com/elementary/settings-display/pull/449">Avoid resetting rotation and scale on refresh rate modification</issue>
+        <issue>Apply scaling to virtual monitor reported size</issue>
+        <issue>Avoid resetting rotation and scale on refresh rate modification</issue>
       </issues>
     </release>
 
@@ -51,9 +51,9 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings-display/issues/406">Crash after pressing the Detect Display button</issue>
-        <issue url="https://github.com/elementary/settings-display/issues/411">Opening display settings results in segfault</issue>
-        <issue url="https://github.com/elementary/settings-display/issues/419">Display Settings crashes when hotplugging a new monitor in a single monitor layout</issue>
+        <issue>Crash after pressing the Detect Display button</issue>
+        <issue>Opening display settings results in segfault</issue>
+        <issue>Display Settings crashes when hotplugging a new monitor in a single monitor layout</issue>
       </issues>
     </release>
 
@@ -65,7 +65,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings-display/issues/398">Use correct fractional scaling values</issue>
+        <issue>Use correct fractional scaling values</issue>
       </issues>
     </release>
 
@@ -80,8 +80,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings-display/issues/117">Add fractional scaling support</issue>
-        <issue url="https://github.com/elementary/settings-display/issues/352">Display name tags positioned incorrectly under Wayland</issue>
+        <issue>Add fractional scaling support</issue>
+        <issue>Display name tags positioned incorrectly under Wayland</issue>
       </issues>
     </release>
 
@@ -94,9 +94,9 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings-display/issues/291">Provide presets for color-blind people</issue>
-        <issue url="https://github.com/elementary/settings-display/issues/338">Resolution reported incorrectly</issue>
-        <issue url="https://github.com/elementary/settings-display/issues/346">Warmer night light (optional)</issue>
+        <issue>Provide presets for color-blind people</issue>
+        <issue>Resolution reported incorrectly</issue>
+        <issue>Warmer night light (optional)</issue>
       </issues>
     </release>
 
