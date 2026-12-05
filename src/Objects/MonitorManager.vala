@@ -197,7 +197,14 @@ public class Display.MonitorManager : GLib.Object {
                 } else {
                     mode.is_current = false;
                 }
+
+                var refresh_rate_mode = mutter_mode.properties.lookup ("refresh-rate-mode");
+                mode.is_variable = refresh_rate_mode != null && refresh_rate_mode.get_string () == "variable";
             }
+
+            // The VRR policy (Gala, vrr-mode) switches to a variable mode on its own. Always edit and
+            // save the fixed twin so a configuration saved here never pins the variable mode.
+            monitor.use_fixed_twin_of_current_mode ();
         }
 
         foreach (var mutter_logical_monitor in mutter_logical_monitors) {

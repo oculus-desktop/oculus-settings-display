@@ -244,6 +244,11 @@ public class Display.DisplayWidget : Gtk.Box {
         popover_box.append (refresh_label);
         popover_box.append (refresh_combobox);
 
+        var vrr_row = create_vrr_row ();
+        if (vrr_row != null) {
+            popover_box.append (vrr_row);
+        }
+
         if (!MonitorManager.get_default ().global_scale_required) {
             popover_box.append (scale_label);
             popover_box.append (scale_drop_down);
@@ -381,6 +386,77 @@ public class Display.DisplayWidget : Gtk.Box {
         check_position ();
     }
 
+    private const string VRR_SCHEMA = "io.elementary.desktop.wm.behavior";
+    private const string VRR_KEY = "vrr-mode";
+    private const string[] VRR_VALUES = { "off", "fullscreen", "always" };
+
+    /**
+     * Oculus (oculus/vrr): the variable refresh rate policy lives in Gala. Only shown for monitors that
+     * offer a variable mode, and only when this Gala has the setting.
+     */
+    private Gtk.Widget? create_vrr_row () {
+        var source = SettingsSchemaSource.get_default ();
+        var schema = source != null ? source.lookup (VRR_SCHEMA, true) : null;
+        if (schema == null || !schema.has_key (VRR_KEY)) {
+            return null;
+        }
+
+        var any_variable = false;
+        foreach (var mode in virtual_monitor.get_available_modes ()) {
+            if (mode.is_variable) {
+                any_variable = true;
+                break;
+            }
+        }
+
+        if (!any_variable) {
+            return null;
+        }
+
+        var settings = new GLib.Settings (VRR_SCHEMA);
+
+        var drop_down = new Gtk.DropDown (
+            new Gtk.StringList ({ _("Off"), _("Fullscreen Only"), _("Always") }), null
+        ) {
+            margin_start = 12,
+            margin_end = 12
+        };
+
+        var label = new Granite.HeaderLabel (_("Variable Refresh Rate")) {
+            mnemonic_widget = drop_down,
+            secondary_text = _("Matches the screen to the frame rate to reduce stutter and tearing.")
+        };
+
+        var current = settings.get_string (VRR_KEY);
+        for (uint i = 0; i < VRR_VALUES.length; i++) {
+            if (VRR_VALUES[i] == current) {
+                drop_down.selected = i;
+            }
+        }
+
+        drop_down.notify["selected"].connect (() => {
+            if (drop_down.selected < VRR_VALUES.length) {
+                settings.set_string (VRR_KEY, VRR_VALUES[drop_down.selected]);
+            }
+        });
+
+        settings.changed[VRR_KEY].connect (() => {
+            var value = settings.get_string (VRR_KEY);
+            for (uint i = 0; i < VRR_VALUES.length; i++) {
+                if (VRR_VALUES[i] == value && drop_down.selected != i) {
+                    drop_down.selected = i;
+                }
+            }
+        });
+
+        use_switch.bind_property ("active", drop_down, "sensitive");
+
+        var box = new Gtk.Box (VERTICAL, 0);
+        box.append (label);
+        box.append (drop_down);
+        return box;
+    }
+
     private void populate_refresh_rates () {
         refresh_list_store.clear ();
 
@@ -401,6 +477,11 @@ public class Display.DisplayWidget : Gtk.Box {
             bool refresh_set = false;
             foreach (var mode in virtual_monitor.get_available_modes ()) {
                 if (mode.width != active_width || mode.height != active_height) {
+                    continue;
+                }
+
+                // Variable refresh rate twins are controlled by the VRR policy below, not picked here
+                if (mode.is_variable) {
                     continue;
                 }
 

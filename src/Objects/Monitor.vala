@@ -73,6 +73,49 @@ public class Display.Monitor : GLib.Object {
         modes = new Gee.LinkedList<Display.MonitorMode> ();
     }
 
+    public bool has_variable_mode {
+        get {
+            foreach (var mode in modes) {
+                if (mode.is_variable) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /** If the current mode is a variable refresh rate one, make its fixed twin (same size, nearest rate) current. */
+    public void use_fixed_twin_of_current_mode () {
+        Display.MonitorMode? current = null;
+        foreach (var mode in modes) {
+            if (mode.is_current && mode.is_variable) {
+                current = mode;
+                break;
+            }
+        }
+
+        if (current == null) {
+            return;
+        }
+
+        Display.MonitorMode? twin = null;
+        foreach (var mode in modes) {
+            if (mode.is_variable || mode.width != current.width || mode.height != current.height) {
+                continue;
+            }
+
+            if (twin == null || (mode.frequency - current.frequency).abs () < (twin.frequency - current.frequency).abs ()) {
+                twin = mode;
+            }
+        }
+
+        if (twin != null) {
+            current.is_current = false;
+            twin.is_current = true;
+        }
+    }
+
     public Display.MonitorMode? get_mode_by_id (string id) {
         foreach (var mode in modes) {
             if (mode.id == id) {
