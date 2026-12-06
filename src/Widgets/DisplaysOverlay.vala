@@ -102,7 +102,7 @@ public class Display.DisplaysOverlay : Gtk.Box {
 
     static construct {
         var display_provider = new Gtk.CssProvider ();
-        display_provider.load_from_resource ("io/elementary/settings/display/Display.css");
+        display_provider.load_from_resource ("/com/oculusdesktop/settings/display/Display.css");
 
         Gtk.StyleContext.add_provider_for_display (
             Gdk.Display.get_default (),
