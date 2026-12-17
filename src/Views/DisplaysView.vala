@@ -74,6 +74,7 @@ public class Display.DisplaysView : Gtk.Box {
             }
 
             action_bar.pack_start (mirror_box);
+            action_bar.pack_start (new CastScreenButton ());
 
             if (SensorManager.get_default ().has_accelerometer) {
                 var schema_source = GLib.SettingsSchemaSource.get_default ();

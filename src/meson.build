@@ -16,6 +16,7 @@ plug_files = files(
     'Widgets/DisplayWidget.vala',
     'Widgets/DisplaysOverlay.vala',
     'Widgets' / 'MonitorLabel.vala',
+    'Widgets' / 'CastScreenButton.vala',
 )
 
 switchboard_dep = dependency('switchboard-3')
@@ -33,6 +34,7 @@ shared_module(
         dependency('granite-7', version: '>=7.7.0'),
         dependency('gtk4'),
         dependency('gtk4-x11'),
+        dependency('json-glib-1.0'),
         dependency('libadwaita-1'),
         dependency('pantheon-wayland-1'),
         meson.get_compiler('vala').find_library('posix'),
