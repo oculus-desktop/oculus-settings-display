@@ -22,7 +22,7 @@
 
 public class Display.Plug : Switchboard.Plug {
     public static Plug plug;
-    private Adw.ToolbarView toolbarview;
+    private Marble.SettingsView view;
     private Gtk.Stack stack;
     private DisplaysView displays_view;
 
@@ -44,10 +44,13 @@ public class Display.Plug : Switchboard.Plug {
     }
 
     public override Gtk.Widget get_widget () {
-        if (toolbarview == null) {
+        if (view == null) {
             displays_view = new DisplaysView ();
 
-            stack = new Gtk.Stack ();
+            view = new Marble.SettingsView.for_navigation () {
+                searchable = false
+            };
+            stack = view.stack;
             stack.add_titled (displays_view, "displays", _("Displays"));
 
             var interface_settings_schema = SettingsSchemaSource.get_default ().lookup ("org.gnome.settings-daemon.plugins.color", true);
@@ -63,30 +66,9 @@ public class Display.Plug : Switchboard.Plug {
                 var filters_view = new FiltersView ();
                 stack.add_titled (filters_view, "filters", _("Filters"));
             }
-
-            var stack_switcher = new Gtk.StackSwitcher () {
-                stack = stack
-            };
-
-            var switcher_sizegroup = new Gtk.SizeGroup (HORIZONTAL);
-            unowned var switcher_child = stack_switcher.get_first_child ();
-            while (switcher_child != null) {
-                switcher_sizegroup.add_widget (switcher_child);
-                switcher_child = switcher_child.get_next_sibling ();
-            }
-
-            var headerbar = new Adw.HeaderBar () {
-                title_widget = stack_switcher
-            };
-            headerbar.add_css_class (Granite.STYLE_CLASS_FLAT);
-
-            toolbarview = new Adw.ToolbarView () {
-                content = stack
-            };
-            toolbarview.add_top_bar (headerbar);
         }
 
-        return toolbarview;
+        return view;
     }
 
     public override void shown () { } //Do nothing

@@ -391,7 +391,7 @@ void test_search () {
     assert_cmpstr (results["Displays → Filters → Grayscale"], CompareOperator.EQ, "filters");
 
     // Every page the search points at is one the plug can be asked to show
-    var stack = (Gtk.Stack) find_all (plug.get_widget (), typeof (Gtk.Stack))[0];
+    var stack = ((Marble.SettingsView) find_all (plug.get_widget (), typeof (Marble.SettingsView))[0]).stack;
     plug.search_callback ("displays");
     assert_cmpstr (stack.visible_child_name, CompareOperator.EQ, "displays");
 }

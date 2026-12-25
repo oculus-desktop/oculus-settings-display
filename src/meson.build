@@ -27,6 +27,8 @@ plug_deps = [
     dependency('gio-2.0'),
     dependency('gobject-2.0'),
     dependency('granite-7', version: '>=7.7.0'),
+    dependency('marble-7'),
+    dependency('marble-core-1'),  # for the types in Marble's vapi
     dependency('gtk4'),
     dependency('gtk4-x11'),
     dependency('json-glib-1.0'),
