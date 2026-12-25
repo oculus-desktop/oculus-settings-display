@@ -360,9 +360,6 @@ void test_filters () {
     }
 
     var settings = new Settings ("io.elementary.desktop.wm.accessibility");
-    // The view's set mappings answer an unticked radio with an empty maybe, which GLib logs as critical.
-    // The setting is still written correctly, which is what is checked here.
-    var fatal = Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR);
     var view = new Display.FiltersView ();
     var radios = find_all (view, typeof (Gtk.CheckButton));
     var strength = (Gtk.Scale) find_all (view, typeof (Gtk.Scale))[0];
@@ -378,7 +375,6 @@ void test_filters () {
     settings.set_string ("colorblindness-correction-filter", "tritanopia");
     assert_true (((Gtk.CheckButton) radios[5]).active);
     assert_true (strength.sensitive);
-    Log.set_always_fatal (fatal);
 }
 
 void test_search () {

@@ -193,7 +193,7 @@ public class Display.FiltersView : Gtk.Box {
                     return new Variant ("s", "none");
                 }
 
-                return new Variant.maybe (VariantType.STRING, null);
+                return null;
             },
             null, null
         );
@@ -209,7 +209,7 @@ public class Display.FiltersView : Gtk.Box {
                     return new Variant ("s", "protanopia");
                 }
 
-                return new Variant.maybe (VariantType.STRING, null);
+                return null;
             },
             null, null
         );
@@ -225,7 +225,7 @@ public class Display.FiltersView : Gtk.Box {
                     return new Variant ("s", "protanopia-high-contrast");
                 }
 
-                return new Variant.maybe (VariantType.STRING, null);
+                return null;
             },
             null, null
         );
@@ -241,7 +241,7 @@ public class Display.FiltersView : Gtk.Box {
                     return new Variant ("s", "deuteranopia");
                 }
 
-                return new Variant.maybe (VariantType.STRING, null);
+                return null;
             },
             null, null
         );
@@ -257,7 +257,7 @@ public class Display.FiltersView : Gtk.Box {
                     return new Variant ("s", "deuteranopia-high-contrast");
                 }
 
-                return new Variant.maybe (VariantType.STRING, null);
+                return null;
             },
             null, null
         );
@@ -273,7 +273,7 @@ public class Display.FiltersView : Gtk.Box {
                     return new Variant ("s", "tritanopia");
                 }
 
-                return new Variant.maybe (VariantType.STRING, null);
+                return null;
             },
             null, null
         );
@@ -289,7 +289,7 @@ public class Display.FiltersView : Gtk.Box {
                     return new Variant ("s", "none");
                 }
 
-                return new Variant.maybe (VariantType.STRING, null);
+                return null;
             },
             null, null
         );
