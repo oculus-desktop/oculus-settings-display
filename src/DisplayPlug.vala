@@ -22,7 +22,7 @@
 
 public class Display.Plug : Switchboard.Plug {
     public static Plug plug;
-    private Gtk.Box box;
+    private Adw.ToolbarView toolbarview;
     private Gtk.Stack stack;
     private DisplaysView displays_view;
 
@@ -44,7 +44,7 @@ public class Display.Plug : Switchboard.Plug {
     }
 
     public override Gtk.Widget get_widget () {
-        if (box == null) {
+        if (toolbarview == null) {
             displays_view = new DisplaysView ();
 
             stack = new Gtk.Stack ();
@@ -69,7 +69,7 @@ public class Display.Plug : Switchboard.Plug {
             };
 
             var switcher_sizegroup = new Gtk.SizeGroup (HORIZONTAL);
-            unowned var switcher_child =stack_switcher.get_first_child ();
+            unowned var switcher_child = stack_switcher.get_first_child ();
             while (switcher_child != null) {
                 switcher_sizegroup.add_widget (switcher_child);
                 switcher_child = switcher_child.get_next_sibling ();
@@ -80,12 +80,13 @@ public class Display.Plug : Switchboard.Plug {
             };
             headerbar.add_css_class (Granite.STYLE_CLASS_FLAT);
 
-            box = new Gtk.Box (VERTICAL, 0);
-            box.append (headerbar);
-            box.append (stack);
+            toolbarview = new Adw.ToolbarView () {
+                content = stack
+            };
+            toolbarview.add_top_bar (headerbar);
         }
 
-        return box;
+        return toolbarview;
     }
 
     public override void shown () { } //Do nothing

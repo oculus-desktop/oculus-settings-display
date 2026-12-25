@@ -71,18 +71,29 @@ public class Display.NightLightView : Gtk.Box {
         schedule_grid.attach (schedule_sunset_radio, 0, 5);
         schedule_grid.attach (schedule_manual_radio, 0, 6);
 
-        var box = new Gtk.Box (VERTICAL, 24);
+        var box = new Gtk.Box (VERTICAL, 24) {
+            margin_top = 12,
+            margin_end = 12,
+            margin_bottom = 12,
+            margin_start = 12
+        };
         box.append (nightlight_grid);
         box.append (schedule_grid);
 
         var clamp = new Adw.Clamp () {
-            child = box
+            child = box,
+            maximum_size = 600,
+            tightening_threshold = 600
         };
 
-        append (clamp);
-        margin_start = 12;
-        margin_end = 12;
-        margin_bottom = 12;
+        var scrolled = new Gtk.ScrolledWindow () {
+            child = clamp,
+            hscrollbar_policy = NEVER,
+            hexpand = true,
+            vexpand = true
+        };
+
+        append (scrolled);
 
         var settings = new Settings ("org.gnome.settings-daemon.plugins.color");
         settings.bind ("night-light-enabled", nightlight_switch, "active", DEFAULT);

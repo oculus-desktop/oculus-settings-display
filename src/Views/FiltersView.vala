@@ -152,18 +152,29 @@ public class Display.FiltersView : Gtk.Box {
         grayscale_grid.attach (grayscale_switch, 1, 0);
         grayscale_grid.attach (grayscale_scale, 0, 1, 2);
 
-        var box = new Gtk.Box (VERTICAL, 24);
+        var box = new Gtk.Box (VERTICAL, 24) {
+            margin_top = 12,
+            margin_end = 12,
+            margin_bottom = 12,
+            margin_start = 12
+        };
         box.append (colorblindness_box);
         box.append (grayscale_grid);
 
         var clamp = new Adw.Clamp () {
-            child = box
+            child = box,
+            maximum_size = 600,
+            tightening_threshold = 600
         };
 
-        append (clamp);
-        margin_start = 12;
-        margin_end = 12;
-        margin_bottom = 12;
+        var scrolled = new Gtk.ScrolledWindow () {
+            child = clamp,
+            hscrollbar_policy = NEVER,
+            hexpand = true,
+            vexpand = true
+        };
+
+        append (scrolled);
 
         var a11y_settings = new Settings ("io.elementary.desktop.wm.accessibility");
         a11y_settings.bind ("colorblindness-correction-filter-strength", colorblindness_adjustment, "value", DEFAULT);
