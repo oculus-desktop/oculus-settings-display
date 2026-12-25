@@ -22,24 +22,26 @@ plug_files = files(
 switchboard_dep = dependency('switchboard-3')
 switchboard_plugsdir = switchboard_dep.get_variable('plugsdir', pkgconfig_define: ['libdir', libdir])
 
+plug_deps = [
+    dependency('glib-2.0'),
+    dependency('gio-2.0'),
+    dependency('gobject-2.0'),
+    dependency('granite-7', version: '>=7.7.0'),
+    dependency('gtk4'),
+    dependency('gtk4-x11'),
+    dependency('json-glib-1.0'),
+    dependency('libadwaita-1'),
+    dependency('pantheon-wayland-1'),
+    meson.get_compiler('vala').find_library('posix'),
+    switchboard_dep
+]
+
 shared_module(
     meson.project_name(),
     plug_files,
     config_file,
     gresource,
-    dependencies: [
-        dependency('glib-2.0'),
-        dependency('gio-2.0'),
-        dependency('gobject-2.0'),
-        dependency('granite-7', version: '>=7.7.0'),
-        dependency('gtk4'),
-        dependency('gtk4-x11'),
-        dependency('json-glib-1.0'),
-        dependency('libadwaita-1'),
-        dependency('pantheon-wayland-1'),
-        meson.get_compiler('vala').find_library('posix'),
-        switchboard_dep
-    ],
+    dependencies: plug_deps,
     install: true,
     install_dir : switchboard_plugsdir / 'hardware'
 )
