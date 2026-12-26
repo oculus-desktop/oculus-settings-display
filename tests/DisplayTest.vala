@@ -207,11 +207,10 @@ void test_disabled_screen () {
     assert_false ("HDMI-1" in FakeMutter.applied);
 }
 
-Gtk.Window show (Gtk.Widget child) {
+void show (Gtk.Widget child) {
     var window = new Gtk.Window () { child = child, default_width = 900, default_height = 600 };
     window.present ();
     spin (300);
-    return window;
 }
 
 /* The controls of one screen's card */
@@ -227,7 +226,7 @@ Gtk.Widget card (Gtk.Widget view, string connector) {
 
 void test_view () {
     var view = new Display.DisplaysView ();
-    var window = show (view);
+    show (view);
     var apply = button_labelled (view, "Apply");
     assert_cmpuint (find_all (view, typeof (Display.DisplayWidget)).size, CompareOperator.EQ, 2);
 
@@ -302,19 +301,16 @@ void test_view () {
     // The Detect button reads the screens afresh
     button_labelled (view, "Detect Displays").clicked ();
     assert_cmpuint (find_all (view, typeof (Display.DisplayWidget)).size, CompareOperator.EQ, 2);
-
-    window.destroy ();
 }
 
 void test_cast_button () {
     var button = new Display.CastScreenButton ();
-    var window = show (button);
+    show (button);
     wait_until (() => button.visible);
     var menu = (Gtk.MenuButton) button.get_first_child ();
     button_labelled (menu.popover, "Living Room TV").clicked ();
     wait_until (() => FakeAudio.cast != "");
     assert_cmpstr (FakeAudio.cast, CompareOperator.EQ, "tv screen");
-    window.destroy ();
 }
 
 bool has_schema (string id) {
@@ -395,6 +391,42 @@ void test_search () {
     assert_cmpstr (stack.visible_child_name, CompareOperator.EQ, "displays");
 }
 
+/* The fixture of every case: the stand-ins behave, no layout is remembered and the screens are read afresh */
+void screens_up () {
+    FakeMutter.applied = "";
+    FakeMutter.external_disabled = false;
+    FakeMutter.refuse = false;
+    FakeAudio.cast = "";
+    AtomicInt.set (ref FakeColor.snoozed, 0);
+    new Settings ("io.elementary.settings.display").reset ("preferred-display-layouts");
+    manager ().get_monitor_config ();
+}
+
+void reset_schema (string id) {
+    if (has_schema (id)) {
+        var settings = new Settings (id);
+        string[] keys = settings.settings_schema.list_keys ();
+        foreach (unowned var key in keys) {
+            settings.reset (key);
+        }
+    }
+}
+
+/* Closes the windows the case opened and puts back what it changed */
+void screens_down () {
+    foreach (var top in Gtk.Window.list_toplevels ()) {
+        if (top is Gtk.Window && top.visible) {
+            ((Gtk.Window) top).destroy ();
+        }
+    }
+    reset_schema ("org.gnome.settings-daemon.plugins.color");
+    reset_schema ("io.elementary.desktop.wm.accessibility");
+}
+
+void add_case (TestSuite suite, string name, owned TestFixtureFunc test) {
+    suite.add (new TestCase (name, screens_up, (owned) test, screens_down));
+}
+
 int main (string[] args) {
     // Everything here talks to the stand-ins, so without a bus of its own the test does not run
     if (Environment.find_program_in_path ("dbus-daemon") == null) {
@@ -420,24 +452,26 @@ int main (string[] args) {
     Adw.init ();
     start_fake_services ();
 
+    var suite = new TestSuite (area);
     switch (area) {
         case "model":
-            Test.add_func ("/model/state", test_state_is_read);
-            Test.add_func ("/model/modes-and-scales", test_modes_and_scales);
-            Test.add_func ("/model/apply-and-mirror", test_apply_and_mirror);
-            Test.add_func ("/model/layout", test_layout_is_remembered);
-            Test.add_func ("/model/disabled-screen", test_disabled_screen);
+            add_case (suite, "state", test_state_is_read);
+            add_case (suite, "modes-and-scales", test_modes_and_scales);
+            add_case (suite, "apply-and-mirror", test_apply_and_mirror);
+            add_case (suite, "layout", test_layout_is_remembered);
+            add_case (suite, "disabled-screen", test_disabled_screen);
             break;
         case "view":
-            Test.add_func ("/view/displays", test_view);
+            add_case (suite, "displays", test_view);
             break;
         default:
-            Test.add_func ("/pages/cast", test_cast_button);
-            Test.add_func ("/pages/night-light", test_night_light);
-            Test.add_func ("/pages/filters", test_filters);
-            Test.add_func ("/pages/search", test_search);
+            add_case (suite, "cast", test_cast_button);
+            add_case (suite, "night-light", test_night_light);
+            add_case (suite, "filters", test_filters);
+            add_case (suite, "search", test_search);
             break;
     }
+    TestSuite.get_root ().add_suite ((owned) suite);
 
     var result = Test.run ();
     Process.exit (result); // disposing of the TestDBus would wait half a minute
